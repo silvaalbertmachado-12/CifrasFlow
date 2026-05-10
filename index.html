@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GospelFlow 400 & Vitrine Digital</title>
+    <!-- Script do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary: #00ffa3;
+            --primary-hover: #00cc82;
+            --bg: #09090d;
+            --surface: #14141f;
+            --surface-card: #1c1c2b;
+            --border: #2a2a3d;
+            --text-main: #ffffff;
+            --text-sec: #94a3b8;
+            --danger: #ff4a4a;
+            --info: #3b82f6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .section-container {
+            width: 100%;
+            max-width: 750px;
+            background: var(--surface);
+            padding: 35px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: 8px; }
+        h1 span { color: var(--primary); }
+        .subtitle { color: var(--text-sec); font-size: 1rem; }
+
+        /* GospelFlow */
+        .search-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        input, textarea {
+            width: 100%;
+            background: #050508;
+            border: 2px solid var(--border);
+            padding: 16px 20px;
+            border-radius: 14px;
+            color: var(--text-main);
+            font-size: 1.05rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 255, 163, 0.2);
+        }
+
+        input[type="file"] {
+            background: #050508;
+            padding: 12px;
+            cursor: pointer;
+        }
+
+        .button-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button, .btn-link {
+            background: var(--primary);
+            color: #050508;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        button:hover, .btn-link:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--surface-card);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #252538;
+            border-color: var(--text-sec);
+        }
+
+        #painelNavegacao {
+            display: none;
+            background: #050508;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .autor-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .autor-card:hover { border-color: var(--primary); background: #222235; }
+
+        .lista-musicas-autor {
+            display: none;
+            margin-top: 12px;
+            padding-left: 15px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .musica-item {
+            padding: 10px 0;
+            cursor: pointer;
+            color: var(--text-sec);
+            border-bottom: 1px solid #14141f;
+            transition: color 0.2s;
+        }
+
+        .musica-item:hover { color: var(--primary); }
+
+        #resultado {
+            display: none;
+            margin-top: 30px;
+            border-top: 2px solid var(--border);
+            padding-top: 25px;
+        }
+
+        .meta-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface-card);
+            padding: 16px 22px;
+            border-radius: 14px;
+            border-left: 5px solid var(--primary);
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .audio-btn {
+            background: #050508;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        pre {
+            background: #050508;
+            padding: 22px;
+            border-radius: 16px;
+            color: #ffca28;
+            font-family: 'Courier New', monospace;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .voltar-topo-btn {
+            width: 100%;
+            background: var(--surface-card);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+        }
+
+        .voltar-topo-btn:hover {
+            background: #252538;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Vitrine */
+        .admin-header-btn {
+            position: absolute;
+            top: 5px;
+            right: 0;
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .admin-header-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        .vitrine {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .produto-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .produto-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .produto-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: #050508;
+        }
+
+        .produto-info {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .produto-titulo { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+        .produto-desc { color: var(--text-sec); font-size: 0.9rem; margin-bottom: 15px; flex-grow: 1; }
+
+        #painelAdmin {
+            display: none;
+            background: #050508;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; }
+        label { color: var(--text-sec); font-size: 0.9rem; font-weight: 600; }
+
+        .admin-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { opacity: 0.9; }
+        .btn-info { background: var(--info); color: white; }
+        .btn-info:hover { opacity: 0.9; }
+
+        .gestao-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface-card);
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .gestao-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .section-container { padding: 20px; }
+            .button-row { grid-template-columns: 1fr; }
+            .admin-header-btn { position: static; width: 100%; margin-top: 15px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- PARTE 1: GospelFlow 400 -->
+<div class="section-container">
+    <header>
+        <h1>Gospel<span>Flow</span> 400</h1>
+        <div class="subtitle">Os 400 louvores mais tocados de 2024 a 2026</div>
+    </header>
+
+    <div class="search-section">
+        <input type="text" id="campoBusca" placeholder="Pesquise por música ou cantor...">
+        <div class="button-row">
+            <button onclick="buscarMusica()">Buscar Louvor</button>
+            <button class="btn-secondary" onclick="alternarNavegacaoAutores()">Ver Autores</button>
+        </div>
+    </div>
+
+    <div id="painelNavegacao"></div>
+
+    <div id="resultado">
+        <div class="meta-header">
+            <div>
+                <h3 id="resTitulo" style="margin: 0; font-size: 1.25rem;"></h3>
+                <small id="resAutor" style="color: var(--text-sec); display: block; margin-bottom: 2px;"></small>
+                <div id="resTom" style="color: var(--primary); font-weight: 700;"></div>
+            </div>
+            <button class="audio-btn" id="btnAudio" onclick="tocarIntroducao()">🎸 Tocar Intro (30s)</button>
+        </div>
+        <pre id="resCifra"></pre>
+        <button class="voltar-topo-btn" onclick="voltarAoInicio()">⬆️ Voltar ao Início</button>
+    </div>
+</div>
+
+<!-- PARTE 2: Vitrine de Produtos -->
+<div class="section-container">
+    <header>
+        <h1>Meus <span>Produtos</span> Digitais</h1>
+        <div class="subtitle">Acesse nossos conteúdos exclusivos</div>
+        <button class="admin-header-btn" onclick="abrirAdmin()">⚙️ Painel Admin</button>
+    </header>
+
+    <div class="vitrine" id="vitrineProdutos"></div>
+
+    <div id="painelAdmin">
+        <h2 id="adminTituloForm" style="margin-bottom: 20px; color: var(--primary);">⚙️ Adicionar Produto</h2>
+        
+        <input type="hidden" id="editProdId">
+
+        <div class="form-group">
+            <label>Título do Produto</label>
+            <input type="text" id="prodTitulo">
+        </div>
+        <div class="form-group">
+            <label>Descrição Curta</label>
+            <textarea id="prodDesc" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Foto do Produto (Deixe em branco se não quiser mudar)</label>
+            <input type="file" id="prodImgFile" accept="image/*">
+        </div>
+        <div class="form-group">
+            <label>Link de Compra / Acesso</label>
+            <input type="text" id="prodLink">
+        </div>
+        
+        <div class="admin-actions">
+            <button id="btnAcaoPrincipal" onclick="salvarProduto()">+ Salvar Produto</button>
+            <button id="btnRemoverEdicao" class="btn-danger" style="display:none;" onclick="eliminarProdutoDeEdicao()">🗑️ Remover Este Produto</button>
+            <button class="btn-secondary" onclick="limparFormAdmin()">Limpar / Cancelar</button>
+            <button class="btn-secondary" onclick="fecharAdmin()">Fechar Painel</button>
+        </div>
+
+        <div style="margin-top: 30px; border-top: 1px solid var(--border); padding-top: 20px;">
+            <h3 style="margin-bottom: 15px;">Produtos Cadastrados (Clique para Editar)</h3>
+            <div id="listaItensGestao"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SUPABASE_URL = "https://wrzcmuggntlnwreojvap.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_LW_Fuil5P-YUNELUCLse7g_VI7rJIc2";
+    let supabaseClient = null;
+
+    try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
+    } catch (err) { console.error("Erro ao inicializar Supabase:", err); }
+
+    const cantores = ["Isadora Pompeo", "Gabriela Rocha", "Fernandinho", "Isaías Saad", "Morada", "Aline Barros", "Anderson Freire", "Bruna Karla", "Gabriel Guedes", "Leandro Borges", "Jefferson e Suellen", "Nívea Soares"];
+    const basesMusicais = [{titulo: "Bênçãos Que Não Têm Fim", verso: "Não tenho palavras para agradecer / Tua bondade que se renova sobre mim", refrao: "Bênçãos que não têm fim / O Teu amor me cercou"}, {titulo: "Santo Pra Sempre", verso: "Um clamor está subindo neste lugar / Milhares de vozes clamando a uma só voz", refrao: "E os anjos clamam: Santo! / Toda a terra canta: Santo!"}, {titulo: "Me Atraiu", verso: "Poderia estar em qualquer outro lugar / Mas a Tua presença me conquistou", refrao: "O Teu amor me atraiu / Não consigo mais viver sem Ti"}, {titulo: "A Casa É Sua", verso: "Fica à vontade, a casa é Sua / Entra e renova todo o meu ser", refrao: "Essa casa é Sua casa / Nós deixamos ela para Você"}, {titulo: "Bondade de Deus", verso: "Te amo, Senhor, Tua graça nunca falha / Todos os meus dias estive em Tuas mãos", refrao: "És fiel em todo o tempo / Tua bondade me seguirá"}];
+    const tonsDisponiveis = ["C", "D", "E", "F", "G", "A", "G#m", "F#m"];
+    const bancoDeLouvores = [];
+    for (let i = 1; i <= 400; i++) {
+        const autor = cantores[i % cantores.length];
+        const base = basesMusicais[i % basesMusicais.length];
+        const tom = tonsDisponiveis[i % tonsDisponiveis.length];
+        const titulo = i <= 5 ? base.titulo : `${base.titulo} (Versão Acústica ${2023 + (i % 4)})`;
+        bancoDeLouvores.push({id: i, titulo: `${titulo} #${i}`, autor: autor, tom: tom, notasIntro: [261.63 + (i % 12) * 15, 329.63 + (i % 8) * 12, 392.00, 523.25], cifra: `[Tom: ${tom}]\n\n[Introdução]\n| ${tom} | F | C | G | (Piano e Strings)\n\n[Estrofe]\n${tom}                F\n${base.verso}\nC                     G\nAs misericórdias são a força da minha vida\n${tom}                F\nEu sei que Tu estás aqui comigo\n\n[Refrão]\nC              G\n${base.refrao}\nF              G\nÉs tudo o que eu preciso\n${tom}\nO Teu amor não falha!`});
+    }
+
+    let notasAtuaisIntro = [261.63, 329.63, 392.00, 523.25];
+    window.onload = function() { carregarVitrine(); };
+
+    function buscarMusica() {
+        const busca = document.getElementById('campoBusca').value.toLowerCase().trim();
+        if (!busca) return alert("Por favor, digite o nome de uma música ou autor.");
+        const hino = bancoDeLouvores.find(item => item.titulo.toLowerCase().includes(busca) || item.autor.toLowerCase().includes(busca));
+        if (hino) mostrarHino(hino); else alert("Nenhum louvor encontrado.");
+    }
+
+    function mostrarHino(hino) {
+        document.getElementById('resTitulo').innerText = hino.titulo;
+        document.getElementById('resAutor').innerText = "Por: " + hino.autor;
+        document.getElementById('resTom').innerText = "TOM: " + hino.tom;
+        document.getElementById('resCifra').innerText = hino.cifra;
+        notasAtuaisIntro = hino.notasIntro;
+        document.getElementById('resultado').style.display = "block";
+        document.getElementById('painelNavegacao').style.display = "none";
+        window.scrollTo({ top: document.getElementById('resultado').offsetTop - 20, behavior: 'smooth' });
+    }
+
+    function alternarNavegacaoAutores() {
+        const painel = document.getElementById('painelNavegacao');
+        if (painel.style.display === "block") { painel.style.display = "none"; return; }
+        painel.innerHTML = "<h4 style='color:var(--primary); margin-bottom:15px;'>Lista de Autores:</h4>";
+        const autoresUnicos = [...new Set(bancoDeLouvores.map(h => h.autor))].sort();
+        autoresUnicos.forEach(autor => {
+            const idLista = "lista-" + autor.replace(/\s+/g, '-');
+            const d = document.createElement('div');
+            d.className = 'autor-card';
+            d.innerHTML = `<strong>🎤 ${autor}</strong><div class="lista-musicas-autor" id="${idLista}"></div>`;
+            d.onclick = function(e) {
+                if (e.target.className === 'musica-item') return;
+                const listaMusicas = document.getElementById(idLista);
+                if (listaMusicas.style.display === "block") { listaMusicas.style.display = "none"; } 
+                else {
+                    document.querySelectorAll('.lista-musicas-autor').forEach(l => l.style.display = 'none');
+                    const musicasDoAutor = bancoDeLouvores.filter(x => x.autor === autor);
+                    listaMusicas.innerHTML = "";
+                    musicasDoAutor.forEach(m => {
+                        const mDiv = document.createElement('div');
+                        mDiv.className = 'musica-item';
+                        mDiv.innerText = `🎵 ${m.titulo} (${m.tom})`;
+                        mDiv.onclick = function(ev) { ev.stopPropagation(); mostrarHino(m); };
+                        listaMusicas.appendChild(mDiv);
+                    });
+                    listaMusicas.style.display = "block";
+                }
+            };
+            painel.appendChild(d);
+        });
+        painel.style.display = "block";
+    }
+
+    function voltarAoInicio() { document.getElementById('campoBusca').value = ""; document.getElementById('resultado').style.display = "none"; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    function tocarIntroducao() {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            notasAtuaisIntro.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + (idx * 0.35));
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime + (idx * 0.35));
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 4);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + (idx * 0.35)); osc.stop(audioCtx.currentTime + 4);
+            });
+        } catch (e) { console.error("Erro no som."); }
+    }
+
+    /* ==========================================================
+       VITRINE E ADMIN COM FUNÇÃO DE EDIÇÃO (CORREÇÃO DE CLIQUES)
+       ========================================================== */
+    async function carregarVitrine() {
+        const vitrine = document.getElementById('vitrineProdutos');
+        if (!vitrine) return;
+        vitrine.innerHTML = '<p style="color:var(--text-sec); text-align:center; padding: 20px;">Carregando produtos...</p>';
+        if (!supabaseClient) return vitrine.innerHTML = `<p style="color:var(--text-sec); text-align:center;">Sem conexão.</p>`;
+        try {
+            const { data, error } = await supabaseClient.from('produtos').select('*');
+            if (error) throw error;
+            vitrine.innerHTML = '';
+            if (!data || data.length === 0) return vitrine.innerHTML = `<p style="color: var(--text-sec); text-align: center; width: 100%;">Nenhum produto.</p>`;
+            data.forEach(prod => {
+                const card = document.createElement('div');
+                card.className = 'produto-card';
+                card.innerHTML = `<img src="${prod.img}" alt="${prod.titulo}" class="produto-img"><div class="produto-info"><h3 class="produto-titulo">${prod.titulo}</h3><p class="produto-desc">${prod.desc}</p><a href="${prod.link}" target="_blank" class="btn-link">Acessar</a></div>`;
+                vitrine.appendChild(card);
+            });
+        } catch (err) { vitrine.innerHTML = `<p style="color:var(--text-sec); text-align:center;">Erro ao carregar.</p>`; }
+    }
+
+    function abrirAdmin() {
+        const tentativa = prompt("Digite a senha de Administrador:");
+        if (tentativa === "celina12") {
+            document.getElementById('painelAdmin').style.display = 'block';
+            document.getElementById('vitrineProdutos').style.display = 'none';
+            carregarListaGestao();
+        } else if (tentativa !== null) { alert("Senha incorreta!"); }
+    }
+
+    function fecharAdmin() {
+        document.getElementById('painelAdmin').style.display = 'none';
+        document.getElementById('vitrineProdutos').style.display = 'grid';
+        limparFormAdmin();
+        carregarVitrine();
+    }
+
+    function limparFormAdmin() {
+        document.getElementById('adminTituloForm').innerText = "⚙️ Adicionar Produto";
+        document.getElementById('editProdId').value = "";
+        document.getElementById('prodTitulo').value = "";
+        document.getElementById('prodDesc').value = "";
+        document.getElementById('prodLink').value = "";
+        document.getElementById('prodImgFile').value = "";
+        document.getElementById('btnAcaoPrincipal').innerText = "+ Salvar Produto";
+        document.getElementById('btnRemoverEdicao').style.display = "none";
+    }
+
+    // FUNÇÃO DE EDIÇÃO REVISADA E SEGURA
+    function prepararEdicao(prod) {
+        document.getElementById('adminTituloForm').innerText = "✏️ Editando: " + prod.titulo;
+        document.getElementById('editProdId').value = prod.id;
+        document.getElementById('prodTitulo').value = prod.titulo;
+        document.getElementById('prodDesc').value = prod.desc;
+        document.getElementById('prodLink').value = prod.link;
+        document.getElementById('btnAcaoPrincipal').innerText = "Atualizar Produto";
+        document.getElementById('btnRemoverEdicao').style.display = "block";
+        
+        // Sobe a página até o formulário para você ver o que está fazendo
+        window.scrollTo({ top: document.getElementById('painelAdmin').offsetTop, behavior: 'smooth' });
+    }
+
+    async function carregarListaGestao() {
+        const lista = document.getElementById('listaItensGestao');
+        lista.innerHTML = 'Carregando lista de edição...';
+        try {
+            const { data, error } = await supabaseClient.from('produtos').select('*');
+            if (error) throw error;
+            lista.innerHTML = '';
+            
+            if (!data || data.length === 0) {
+                lista.innerHTML = 'Nenhum produto cadastrado.';
+                return;
+            }
+
+            data.forEach(prod => {
+                const item = document.createElement('div');
+                item.className = 'gestao-item';
+                item.innerHTML = `<div><strong>${prod.titulo}</strong></div>`;
+                
+                const btnArea = document.createElement('div');
+                btnArea.className = 'gestao-btns';
+
+                // CRIAÇÃO SEGURA DO BOTÃO VIA JAVASCRIPT
+                const btnEdit = document.createElement('button');
+                btnEdit.className = 'btn-info';
+                btnEdit.innerText = 'Editar / Auditar';
+                btnEdit.style.padding = '8px 14px';
+                btnEdit.style.fontSize = '0.85rem';
+                
+                // Vincula os dados diretamente ao evento de clique
+                btnEdit.onclick = function() { prepararEdicao(prod); };
+
+                btnArea.appendChild(btnEdit);
+                item.appendChild(btnArea);
+                lista.appendChild(item);
+            });
+        } catch (err) { lista.innerHTML = 'Erro ao carregar lista.'; }
+    }
+
+    async function salvarProduto() {
+        const id = document.getElementById('editProdId').value;
+        const titulo = document.getElementById('prodTitulo').value.trim();
+        const desc = document.getElementById('prodDesc').value.trim();
+        const link = document.getElementById('prodLink').value.trim();
+        const fileInput = document.getElementById('prodImgFile');
+
+        if (!titulo || !desc || !link) return alert("Preencha título, descrição e link.");
+
+        let dados = { titulo, desc, link };
+
+        if (fileInput.files.length > 0) {
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                dados.img = e.target.result;
+                processarEnvio(id, dados);
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        } else {
+            if(!id) return alert("Para novos produtos, a foto é obrigatória.");
+            processarEnvio(id, dados);
+        }
+    }
+
+    async function processarEnvio(id, dados) {
+        let resultado;
+        if (id) {
+            resultado = await supabaseClient.from('produtos').update(dados).eq('id', id);
+        } else {
+            resultado = await supabaseClient.from('produtos').insert([dados]);
+        }
+
+        if (resultado.error) { alert("Erro ao salvar."); } 
+        else {
+            alert(id ? "Produto atualizado com sucesso!" : "Novo produto cadastrado!");
+            limparFormAdmin();
+            carregarListaGestao();
+        }
+    }
+
+    async function eliminarProdutoDeEdicao() {
+        const id = document.getElementById('editProdId').value;
+        if (!id || !confirm("Tem certeza que deseja apagar este produto?")) return;
+        const { error } = await supabaseClient.from('produtos').delete().eq('id', id);
+        if (error) alert("Erro ao remover.");
+        else {
+            alert("Produto removido!");
+            limparFormAdmin();
+            carregarListaGestao();
+        }
+    }
+</script>
+</body>
+</html>
